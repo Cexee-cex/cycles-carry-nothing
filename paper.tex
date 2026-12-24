@@ -1,0 +1,182 @@
+% Compile with:  xelatex paper.tex  (twice). Figures: python make_figures.py
+\documentclass[11pt]{article}
+% The house style uses a caption font key "head" that it never declares.
+\usepackage{caption}
+\DeclareCaptionFont{head}{\headfont}
+\usepackage{cexee_style}
+\renewcommand{\shorttitle}{Cycles Carry Nothing}
+\hypersetup{pdftitle={Cycles Carry Nothing},pdfauthor={Cexee}}
+\emergencystretch=1.5em
+
+\begin{document}
+\thispagestyle{first}
+
+{\color{Blue}\rule{0.84\textwidth}{3.5pt}}{\color{Clay}\rule{0.16\textwidth}{3.5pt}}\par
+\vspace{8pt}
+\badge{Stripe}{Muted}{WORKING PAPER}\hspace{5pt}%
+\badge{BlueTint}{BlueDark}{PROVED IN THE MODEL}\hspace{5pt}%
+\badge{ClayTint}{ClayDark}{REAL-WORLD CLAIMS UNTESTED}\par
+\vspace{7pt}
+{\headfont\bfseries\fontsize{21}{26}\selectfont\raggedright
+Cycles Carry Nothing: What Hodge Laplacians Can and Cannot Do for a Failing Supply Network\par}
+\vspace{2pt}
+{\headfont\color{Muted}Cexee · December 2026\par}
+{\headfont\small\color{Muted}Independent Research · Cexee Research Lab\par}
+
+\section*{Abstract}
+It is tempting to think that the harmonic cycles of a network, the kernel of its 1-Hodge Laplacian, are reserve routes that keep supplies moving when links fail. We show that in the standard linear flow model they deliver nothing to any node. What the Laplacian does give is the minimum-energy flow, which a simple feedback law reaches exponentially fast, also tracking a moving, contagion-driven demand up to an explicit lag. We bound how long the spectral gap survives random link loss, show that no almost-sure version of that bound can exist, and show that the first Betti number does not guarantee resilience. In simulations with 40\% of links removed, a Laplacian-based router stayed within a few percent of a shortest-path router in unmet demand, far from a proposed 34\% gain. Its clear advantage was a lower peak link load when capacity is unlimited.
+
+\section{Four tempting claims}
+\begin{table}[h]
+\caption{What we set out to show, and what is true.}
+\begin{pubtable}
+\begin{tabularx}{\textwidth}{YY}
+\toprule
+\hd{Tempting claim} & \hd{Outcome}\\
+\midrule
+A Cheeger condition keeps the spectral gap positive almost surely under Poisson link deletion. & False. A finite-horizon probability bound holds (Theorem 3).\\
+Harmonic flows provide deadlock-free routes for resources. & They move nothing from any node to any other (Theorem 1).\\
+$\beta_1\ge k$ lets the network survive any $k-1$ link failures. & False. Edge connectivity is the right quantity (Theorem 4).\\
+Hodge-based routing cuts unmet demand by at least 34\% against shortest-path or max-flow routing. & Impossible against max-flow in this model; not seen against shortest path (Section 6).\\
+\bottomrule
+\end{tabularx}
+\end{pubtable}
+\end{table}
+
+The tools are classical: combinatorial Hodge theory [1,2], algebraic connectivity [3] and max-flow [4]. We claim no new mathematics. The aim is to say plainly which statements about supply networks those tools support.
+
+\section{Model, and the one identity that matters}
+Let $K$ be a finite simplicial 2-complex with $n$ vertices (hubs), $m$ oriented edges (links) and $f$ triangles, whose edge graph is connected. Let $B_1\in\mathbb{R}^{n\times m}$ and $B_2\in\mathbb{R}^{m\times f}$ be the boundary matrices, with $B_1B_2=0$. A flow $x\in\mathbb{R}^m$ delivers net amounts $B_1x$ to the vertices. A demand $d$ is balanced, $\mathbf{1}^{\!\top}d=0$: positive entries need goods, negative entries supply them, and all goods are interchangeable. Write $L_0=B_1B_1^{\top}$, $\Delta_1=B_1^{\top}B_1+B_2B_2^{\top}$, $\mathcal{H}=\ker\Delta_1$, $\beta_1=\dim\mathcal{H}$, and $P$ for the orthogonal projector onto $\mathcal{H}$.
+
+\begin{proved}
+\thmhead{Theorem 1 (cycles carry nothing).} $\mathbb{R}^m=\operatorname{im}B_1^{\top}\oplus\operatorname{im}B_2\oplus\mathcal{H}$, orthogonally. Every curl flow (in $\operatorname{im}B_2$) and every harmonic flow delivers zero to every vertex. Among all flows with $B_1x=d$, the unique one of least Euclidean norm is $x^\star=B_1^{\top}L_0^{\dagger}d$.
+\end{proved}
+\begin{pf}
+$B_1B_2=0$ makes the two images orthogonal. Their common orthogonal complement is $\ker B_1\cap\ker B_2^{\top}$, which equals $\mathcal{H}$ because $x^{\top}\Delta_1x=\|B_1x\|^2+\|B_2^{\top}x\|^2$. So $\operatorname{im}B_2$ and $\mathcal{H}$ lie in $\ker B_1$. On a connected graph $L_0L_0^{\dagger}d=d$, so $B_1x^\star=d$. Any other solution is $x^\star+z$ with $z\in\ker B_1$, and $z\perp x^\star\in\operatorname{im}B_1^{\top}$.
+\end{pf}
+
+The three components of a flow are unique; the potentials that generate them need not be. A routing rule built from $\mathcal{H}$ alone therefore serves no demand. Cycles can matter as \emph{alternative} ways to carry the gradient part, but they are not cargo routes by themselves.
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figures/fig1_hodge.pdf}
+\caption{A flow on a triangulated annulus ($\beta_1=1$) split into its three parts. Only the gradient part moves goods, here from the leftmost vertex to the rightmost.}
+\end{figure}
+
+\section{Feedback, noise and contagious demand}
+Consider $dx=\big(B_1^{\top}d-Ax\big)\,dt+\sigma\,dW$, where $A=\Delta_1+\kappa P$, $\kappa\ge0$. Let $\lambda_+$ be the least positive eigenvalue of $\Delta_1$ and $\mu=\min(\lambda_+,\kappa)$ (just $\lambda_+$ if $\beta_1=0$).
+
+\begin{proved}
+\thmhead{Theorem 2.} (a) If $\sigma=0$ and $\mu>0$, then $\|x_t-x^\star\|\le e^{-\mu t}\|x_0-x^\star\|$. (b) If $\sigma=\kappa=0$, then $x_t\to x^\star+Px_0$. (c) If $\mu>0$, the law of $x_t$ approaches $\nu=N\!\big(x^\star,\tfrac{\sigma^2}{2}A^{-1}\big)$ with $W_2(\mathrm{law}\,x_t,\nu)\le e^{-\mu t}W_2(\mathrm{law}\,x_0,\nu)$. (d) If $\kappa=0$, $\sigma>0$ and $\beta_1>0$, then $\mathbb{E}\|P(x_t-x_0)\|^2=\sigma^2\beta_1t$, so no stationary law exists.
+\end{proved}
+\begin{pf}
+Since $B_2^{\top}x^\star=0$ and $Px^\star=0$, we have $Ax^\star=B_1^{\top}d$. Part (a) follows from $\dot e=-Ae$. For (b), $P$ kills $B_1^{\top}d$ and $\Delta_1x$, so $Px_t$ is constant while the rest converges. For (c), $\nu$ is stationary for this Ornstein--Uhlenbeck process; couple $x_0$ optimally with $y_0\sim\nu$ and drive both with the same noise, so that $x_t-y_t=e^{-At}(x_0-y_0)$. For (d), $d(Px_t)=\sigma P\,dW_t$.
+\end{pf}
+
+So the feedback reaches the minimum-energy flow only if the harmonic part is absent or actively damped. Under noise the limit is a Gaussian spread around $x^\star$, not the point $x^\star$.
+
+\runin{Moving demand.} Let $d(t)$ be differentiable and balanced, $x^\star(t)=B_1^{\top}L_0^{\dagger}d(t)$, $\sigma=0$ and $\mu>0$. The error obeys $\dot e=-Ae-\dot x^\star$, hence
+\begin{equation*}
+\|e(t)\|\le e^{-\mu t}\|e(0)\|+\sup_{s\le t}\|\dot x^\star(s)\|/\mu .
+\end{equation*}
+We drive demand by SIS contagion on the hubs, $\dot I_i=\beta(1-I_i)\sum_jA_{ij}I_j-\gamma I_i$, with $d=c\,(I-\bar I)$; here $A_{ij}$ is the adjacency matrix. Infection affects demand but flow does not affect infection. SIS on a connected graph settles to an equilibrium [5], so the lag vanishes. On the annulus ($\beta=0.5$, $\gamma=0.8$, $c=4$, $\mu=1$) the largest error was $1.92$ and the lag term $\sup\|\dot x^\star\|/\mu$ alone was $2.00$.
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figures/fig2_dynamics.pdf}
+\caption{Left: Theorem 3 bound and simulation. Middle: Theorem 2(a). Right: harmonic variance over 4000 paths, $\sigma=0.4$; undamped it reaches 1.26 by $t=8$, damped ($\kappa=1$) it levels off at 0.080.}
+\end{figure}
+
+\section{Random link failure}
+Links are removed at the event times of a Poisson process $N(t)$ of total rate $\lambda_p$. Which surviving link goes may be chosen by any rule, including an adversarial one. Let $\lambda_2$ be the algebraic connectivity of the intact graph.
+
+\begin{proved}
+\thmhead{Theorem 3.} Fix $\gamma>0$ with $k=\lfloor\lambda_2-\gamma-1\rfloor\ge0$. Then
+\[\Pr\big[\lambda_2(t)\ge\gamma\ \text{for all }t\le T\big]\ge\Pr\big[\mathrm{Poisson}(\lambda_pT)\le k\big].\]
+If $B_2$ has full column rank, then on the same event the least positive eigenvalue of $\Delta_1(t)$ is at least $\min\{\gamma,\lambda_{\min}(B_2^{\top}B_2)\}$.
+\end{proved}
+\begin{pf}
+Removing $N\ge1$ edges subtracts the Laplacian of the removed graph. Each of its components with $r$ edges has at most $r+1$ vertices, so its norm is at most $N+1$. By Weyl's inequality $\lambda_2(t)\ge\lambda_2-(N(t)+1)$, and $N$ is nondecreasing. For the second claim, the nonzero spectrum of $\Delta_1$ is the union of those of $L_0$ and $B_2B_2^{\top}$. Surviving triangles give a principal submatrix of $B_2^{\top}B_2$, whose least eigenvalue cannot be smaller (interlacing).
+\end{pf}
+
+\runin{No almost-sure version.} If $\lambda_p>0$ and every event removes a link, the $m$-th event occurs at a finite time with probability one, after which no links remain. No condition on the intact graph, Cheeger or otherwise, can prevent this.
+
+The bound is very conservative. On a random graph with $n=40$, $m=282$, $\lambda_2=5.59$, $\gamma=1$ (so $k=3$) and $\lambda_p=1$, it gives $0.43$ at $T=4$ and nearly zero at $T=14$, while all 400 random-deletion runs at $T=14$ kept $\lambda_2\ge1$.
+
+\section{Betti numbers are not resilience}
+\begin{proved}
+\thmhead{Theorem 4.} In a connected graph, the largest number of links that can be removed \emph{by a favourable choice} without disconnecting it is $m-n+1=\beta_1+\operatorname{rank}B_2$. It survives \emph{every} choice of $k-1$ removals exactly when its edge connectivity is at least $k$. Neither $\beta_1$ nor edge connectivity bounds the other.
+\end{proved}
+\begin{pf}
+A spanning tree needs $n-1$ links, and the second statement is the definition of edge connectivity. Join two bouquets of $r$ unfilled triangles by one bridge: $\beta_1=2r$ is large, yet one failure disconnects. Fill every triangle of the complete graph on $n$ vertices: $\beta_1=0$, yet edge connectivity is $n-1$.
+\end{pf}
+
+\section{Does Laplacian routing help?}
+\runin{Setup.} An $8\times8$ grid with one diagonal per square ($n=64$, $m=161$), capacity 30 per link. Each of 300 trials draws 6 supply hubs and 12 demand hubs with heavy-tailed integer demands, then removes 64 links (40\%) at random. \emph{Shortest path} repeatedly serves the nearest reachable demand. \emph{Laplacian} computes $x^\star$ on each component, pushes it until a link fills, drops that link and repeats. Both are greedy and never cancel earlier flow. \emph{Max-flow} is the exact optimum [4]. ``Stale'' plans are made on the intact grid and executed after the failures without replanning.
+
+\begin{table}[h]
+\caption{Unmet demand, percent of total, over 300 paired trials. Standard errors of the means are at most 0.8 points.}
+\begin{pubtable}
+\begin{tabularx}{\textwidth}{YRR}
+\toprule
+\hd{Router} & \hd{Mean} & \hd{Std. dev.}\\
+\midrule
+Harmonic flows only (by Theorem 1) & 100.00 & 0.00\\
+Max-flow, replanned & 10.92 & 10.48\\
+Shortest path, replanned & 11.27 & 10.63\\
+Laplacian, replanned & 10.92 & 10.48\\
+Shortest path, stale & 66.39 & 13.87\\
+Laplacian, stale & 71.98 & 9.44\\
+\bottomrule
+\end{tabularx}
+\end{pubtable}
+\end{table}
+
+No router can serve more than max-flow on the same damaged network, so a gain over it is impossible here. To check that capacity 30 was not simply too generous, we varied it (Table 3). The Laplacian router's relative change in unmet demand against shortest path ran from $1.4\%$ worse to $3.8\%$ better.
+
+\begin{table}[h]
+\caption{Capacity sweep, mean unmet demand (percent), 150 trials per row with a separate seed.}
+\begin{pubtable}
+\begin{tabularx}{\textwidth}{YRRR}
+\toprule
+\hd{Capacity} & \hd{Max-flow} & \hd{Shortest path} & \hd{Laplacian}\\
+\midrule
+8 & 49.05 & 49.49 & 50.18\\
+12 & 33.83 & 34.75 & 34.30\\
+18 & 20.27 & 21.12 & 20.32\\
+30 & 9.77 & 9.98 & 9.77\\
+60 & 5.46 & 5.46 & 5.46\\
+\bottomrule
+\end{tabularx}
+\end{pubtable}
+\end{table}
+
+\runin{Where it does help.} On the intact grid with unlimited capacity, the busiest link carried on average $0.088$ of total demand under $x^\star$ and $0.204$ under shortest path, a $57\%$ reduction. The best possible value, found by bisection on capacity, was $0.064$, so $x^\star$ is still about 37\% above optimal.
+
+\runin{Stale plans.} If each link fails independently with probability $q$ and nothing is replanned, a plan sending $a_P$ along path $P$ delivers $\sum_Pa_P(1-q)^{|P|}$ in expectation. Longer paths cost delivery. This agrees with the simulation, where the Laplacian plan delivered less on average but varied less between trials.
+
+\begin{figure}[h]
+\centering\includegraphics[width=\textwidth]{figures/fig3_routing.pdf}
+\caption{Left: unmet demand (the first bar follows from Theorem 1 and is not simulated). Right: peak link load on the intact grid with unlimited capacity.}
+\end{figure}
+
+\section{A prediction to test, and limits}
+\begin{open}{Untested hypothesis}
+\openhead{Setting.} Replay at least 30 logged disruption events on a real transit or distribution network, with the same demand for each router.
+
+\openhead{Prediction.} (i) With replanning, Laplacian routing reduces unmet demand by less than 10\% relative to shortest-path routing. (ii) With plans fixed before the disruption, it delivers less on average but with less spread across events.
+
+\openhead{Refutation.} A relative reduction of 10\% or more refutes (i). Higher mean delivery, or larger spread, refutes (ii).
+\end{open}
+
+The model has one commodity, undirected capacities, no delays or queues, and therefore says nothing about deadlock. The dynamics in Section 3 ignore capacities. The simulations use one graph family. With several distinct commodities, single max-flow is no longer the right benchmark. Open questions include a sharper failure bound, the curl spectrum when $B_2$ lacks full column rank, and demand that depends on whether goods arrive.
+
+\section*{AI assistance}
+Claude Sonnet 5.6 and Google Gemini assisted with framing, proofs, simulation code, and typesetting. The starting blueprint, including the tempting claims above, was AI-drafted. Responsibility for the content and approval to release it rest with Cexee.
+
+\section*{References}
+\small
+[1] X.~Jiang, L.-H.~Lim, Y.~Yao, Y.~Ye. Statistical ranking and combinatorial Hodge theory. \emph{Math. Programming} 127(1), 203--244 (2011).\newline\href{https://doi.org/10.1007/s10107-010-0419-x}{doi:10.1007/s10107-010-0419-x}\par
+[2] L.-H.~Lim. Hodge Laplacians on graphs. \emph{SIAM Review} 62(3), 685--715 (2020).\newline\href{https://doi.org/10.1137/18M1223101}{doi:10.1137/18M1223101}\par
+[3] M.~Fiedler. Algebraic connectivity of graphs. \emph{Czechoslovak Math. J.} 23(2), 298--305 (1973).\newline\href{https://doi.org/10.21136/CMJ.1973.101168}{doi:10.21136/CMJ.1973.101168}\par
+[4] L.~R.~Ford, D.~R.~Fulkerson. Maximal flow through a network. \emph{Canad. J. Math.} 8, 399--404 (1956).\newline\href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}\par
+[5] A.~Lajmanovich, J.~A.~Yorke. A deterministic model for gonorrhea in a nonhomogeneous population. \emph{Math. Biosci.} 28(3), 221--236 (1976).\newline\href{https://doi.org/10.1016/0025-5564(76)90125-5}{doi:10.1016/0025-5564(76)90125-5}
+\end{document}
